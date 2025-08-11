@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeMirror Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .language-chooser {
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .language-chooser select {
+            width: 200px;
+            padding: 8px 12px;
+            margin: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            font-size: 14px;
+        }
+        
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .CodeMirror {
+            flex: 1;
+            height: auto;
+            font-size: 14px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        
+        .buttons {
+            background: #f5f5f5;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .buttons button {
+            padding: 8px 16px;
+            margin: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        
+        .buttons button:hover {
+            background: #e9e9e9;
+        }
+        
+        .buttons button:active {
+            background: #d9d9d9;
+        }
+        
+        .clear-btn {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .clear-btn:hover {
+            background: #f1b0b7;
+        }
+        
+        .submit-btn {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .submit-btn:hover {
+            background: #b8dabc;
+        }
+
+        button[disabled] {
+          opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="language-chooser">
+        <select id="languageSelect">
+            <option value="javascript">JavaScript</option>
+            <option value="text/x-java">Java</option>
+            <option value="text/x-c++src">C++</option>
+            <option value="text/x-csrc">C</option>
+            <option value="text/x-csharp">C#</option>
+        </select>
+    </div>
+    
+    <div class="editor-container">
+        <textarea id="code-editor"></textarea>
+    </div>
+    
+    <div class="buttons">
+        <button id="clearBtn" class="clear-btn">Clear</button>
+        <button id="submitBtn" class="submit-btn">Submit</button>
+    </div>
+
+    <script>
+        const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+            lineNumbers: true,
+            mode: 'javascript',
+            theme: 'default',
+            indentUnit: 2,
+            tabSize: 2,
+            lineWrapping: true,
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            indentWithTabs: false,
+            extraKeys: {
+                "Ctrl-Space": "autocomplete"
+            }
+        });
+
+        const languageSelect = document.getElementById('languageSelect');
+        languageSelect.addEventListener('change', function() {
+            const selectedMode = this.value;
+            editor.setOption('mode', selectedMode);
+        });
+
+        clearBtn.addEventListener('click', function() {
+            editor.setValue('');
+            editor.focus();
+        });
+
+        submitBtn.addEventListener('click', function() {
+            const code = editor.getValue();
+            const language = languageSelect.value;
+            clearBtn.disabled = true;
+            submitBtn.disabled = true;
+            
+            console.log('Submitted code:', code);
+            console.log('Language:', language);
+            
+            google.script.run
+              .withSuccessHandler(() => {
+                google.script.host.close();
+              })
+              .withFailureHandler((err) => {
+                clearBtn.disabled = false;
+                submitBtn.disabled = false;
+              })
+              .processForm({
+                code
+              });
+        });
+
+        editor.focus();
+    </script>
+</body>
+</html>
